@@ -10,12 +10,12 @@ e como o app baixa e confia neles.
 
 | Tipo | Workflow | Script | Tag | Manifesto (dados voláteis) | Artefatos |
 |------|----------|--------|-----|-----------|-----------|
-| **OCR (Windows)** | [publicar-motores-ocr-windows.yml](../.github/workflows/publicar-motores-ocr-windows.yml) | [builds/build_sidecars_ocr_windows.ps1](../builds/build_sidecars_ocr_windows.ps1) | `motores-ocr-windows-v*` | [motoresocr/artefatos_ocr.json](../wails_app/motoresocr/artefatos_ocr.json) | `ocr_server.zip`, `tesseract_server.zip`, `easyocr_server.zip` |
-| **OCR (Linux)** | [publicar-motores-ocr-linux.yml](../.github/workflows/publicar-motores-ocr-linux.yml) | [builds/build_sidecars_ocr_linux.sh](../builds/build_sidecars_ocr_linux.sh) | `motores-ocr-linux-v*` | [motoresocr/artefatos_ocr_linux.json](../wails_app/motoresocr/artefatos_ocr_linux.json) | `ocr_server_linux.zip`, `easyocr_server_linux.zip` |
-| **Voz/TTS (Windows)** | [publicar-motores-tts-windows.yml](../.github/workflows/publicar-motores-tts-windows.yml) | [builds/build_sidecars_tts_windows.ps1](../builds/build_sidecars_tts_windows.ps1) | `motores-tts-windows-v*` | [motorestts/artefatos_tts.json](../wails_app/motorestts/artefatos_tts.json) | `kokoro_server.zip`, `chattts_server.zip` |
-| **Voz/TTS (Linux)** | [publicar-motores-tts-linux.yml](../.github/workflows/publicar-motores-tts-linux.yml) | [builds/build_sidecars_tts_linux.sh](../builds/build_sidecars_tts_linux.sh) | `motores-tts-linux-v*` | [motorestts/artefatos_tts_linux.json](../wails_app/motorestts/artefatos_tts_linux.json) | `kokoro_server_linux.zip`, `chattts_server_linux.zip` |
-| **Escuta/STT (Windows)** | [publicar-motores-stt-windows.yml](../.github/workflows/publicar-motores-stt-windows.yml) | [builds/build_sidecars_stt_windows.ps1](../builds/build_sidecars_stt_windows.ps1) | `motores-stt-windows-v*` | [motoresstt/artefatos_stt.json](../wails_app/motoresstt/artefatos_stt.json) | `paraformer_server.zip`, `zipformer_streaming_server.zip` |
-| **Escuta/STT (Linux)** | [publicar-motores-stt-linux.yml](../.github/workflows/publicar-motores-stt-linux.yml) | [builds/build_sidecars_stt_linux.sh](../builds/build_sidecars_stt_linux.sh) | `motores-stt-linux-v*` | [motoresstt/artefatos_stt_linux.json](../wails_app/motoresstt/artefatos_stt_linux.json) | `paraformer_server_linux.zip`, `zipformer_streaming_server_linux.zip` |
+| **OCR (Windows)** | [publicar-motores-ocr-windows.yml](../.github/workflows/publicar-motores-ocr-windows.yml) | [builds/build_sidecars_ocr_windows.ps1](../builds/build_sidecars_ocr_windows.ps1) | `motores-ocr-windows-v*` | [motoresocr/artefatos_ocr.json](../app_desktop/motoresocr/artefatos_ocr.json) | `ocr_server.zip`, `tesseract_server.zip`, `easyocr_server.zip` |
+| **OCR (Linux)** | [publicar-motores-ocr-linux.yml](../.github/workflows/publicar-motores-ocr-linux.yml) | [builds/build_sidecars_ocr_linux.sh](../builds/build_sidecars_ocr_linux.sh) | `motores-ocr-linux-v*` | [motoresocr/artefatos_ocr_linux.json](../app_desktop/motoresocr/artefatos_ocr_linux.json) | `ocr_server_linux.zip`, `easyocr_server_linux.zip` |
+| **Voz/TTS (Windows)** | [publicar-motores-tts-windows.yml](../.github/workflows/publicar-motores-tts-windows.yml) | [builds/build_sidecars_tts_windows.ps1](../builds/build_sidecars_tts_windows.ps1) | `motores-tts-windows-v*` | [motorestts/artefatos_tts.json](../app_desktop/motorestts/artefatos_tts.json) | `kokoro_server.zip`, `chattts_server.zip` |
+| **Voz/TTS (Linux)** | [publicar-motores-tts-linux.yml](../.github/workflows/publicar-motores-tts-linux.yml) | [builds/build_sidecars_tts_linux.sh](../builds/build_sidecars_tts_linux.sh) | `motores-tts-linux-v*` | [motorestts/artefatos_tts_linux.json](../app_desktop/motorestts/artefatos_tts_linux.json) | `kokoro_server_linux.zip`, `chattts_server_linux.zip` |
+| **Escuta/STT (Windows)** | [publicar-motores-stt-windows.yml](../.github/workflows/publicar-motores-stt-windows.yml) | [builds/build_sidecars_stt_windows.ps1](../builds/build_sidecars_stt_windows.ps1) | `motores-stt-windows-v*` | [motoresstt/artefatos_stt.json](../app_desktop/motoresstt/artefatos_stt.json) | `paraformer_server.zip`, `zipformer_streaming_server.zip` |
+| **Escuta/STT (Linux)** | [publicar-motores-stt-linux.yml](../.github/workflows/publicar-motores-stt-linux.yml) | [builds/build_sidecars_stt_linux.sh](../builds/build_sidecars_stt_linux.sh) | `motores-stt-linux-v*` | [motoresstt/artefatos_stt_linux.json](../app_desktop/motoresstt/artefatos_stt_linux.json) | `paraformer_server_linux.zip`, `zipformer_streaming_server_linux.zip` |
 
 Cada workflow congela os seus sidecars no runner do SO correspondente, cria a Release com os assets
 anexados **e atualiza o manifesto sozinho** — basta empurrar a tag correspondente. As tags são
@@ -26,9 +26,9 @@ Windows como exemplo; os demais são idênticos, trocando workflow/script/tag/ma
 tabela (particularidades do Linux na seção [Motores para Linux](#motores-para-linux)).
 
 > **Manifesto = catálogo (Go) + dados voláteis (JSON).** Os rótulos, descrições e o nome do `.exe` de
-> cada motor vivem no Go ([motoresocr/manifesto.go](../wails_app/motoresocr/manifesto.go),
-> [motorestts/manifesto.go](../wails_app/motorestts/manifesto.go),
-> [motoresstt/manifesto.go](../wails_app/motoresstt/manifesto.go)). O que **muda a cada release** — a
+> cada motor vivem no Go ([motoresocr/manifesto.go](../app_desktop/motoresocr/manifesto.go),
+> [motorestts/manifesto.go](../app_desktop/motorestts/manifesto.go),
+> [motoresstt/manifesto.go](../app_desktop/motoresstt/manifesto.go)). O que **muda a cada release** — a
 > tag embutida na URL, o `sha256` e o tamanho de cada zip — fica num JSON à parte
 > (`artefatos_ocr.json` / `artefatos_tts.json` / `artefatos_stt.json`), embutido no binário via
 > `go:embed` e injetado no catálogo por um `init()`. É esse JSON, e só ele, que o CI reescreve e
@@ -114,10 +114,10 @@ estiver indisponível.
    comportamento padrão do `gh release create` (sem `--prerelease`).
 
 3. **Atualize o manifesto à mão** (o CI não roda neste caminho): edite o JSON de dados voláteis
-   (`wails_app/motoresocr/artefatos_ocr.json` ou `wails_app/motorestts/artefatos_tts.json`) com a `tag` da
+   (`app_desktop/motoresocr/artefatos_ocr.json` ou `app_desktop/motorestts/artefatos_tts.json`) com a `tag` da
    release e, para cada zip, o `sha256` e o `tamanhoBytes` que o script imprimiu no passo 1. A URL é
    derivada da tag pelo `init()` do manifesto — não precisa escrevê-la. Rode `go test ./motoresocr/...`
-   (ou `./motorestts/...`) dentro de `wails_app/` para conferir que o JSON casa com o catálogo.
+   (ou `./motorestts/...`) dentro de `app_desktop/` para conferir que o JSON casa com o catálogo.
 
 > Se publicar manualmente numa tag que o CI **também** dispararia (`motores-v*`), o push da tag ainda vai
 > acionar o workflow — ele recongela tudo do zero e tenta publicar na mesma Release. Prefira sempre o
@@ -133,23 +133,23 @@ Os workflows `*-linux.yml` espelham os de Windows com três particularidades:
   grandes demais.
 - **Sem Tesseract**: o sidecar Windows empacota a instalação do choco (`tesseract.exe` + DLLs);
   empacotar um Tesseract relocável no Linux é outro projeto. O catálogo do app **omite o Tesseract
-  fora do Windows** (`init()` em [motoresocr/manifesto.go](../wails_app/motoresocr/manifesto.go)).
+  fora do Windows** (`init()` em [motoresocr/manifesto.go](../app_desktop/motoresocr/manifesto.go)).
 - **Estado pré-publicação**: enquanto a primeira tag `motores-*-linux-v1` não é publicada, o
   `artefatos_*_linux.json` fica com `sha256` vazio — a UI mostra o motor como não publicado e o
   download é recusado em runtime (mesmo modelo que os motores de voz usaram antes da primeira release).
 
 Os zips Linux levam o sufixo `_linux` no nome e o executável dentro deles não tem extensão (padrão do
 PyInstaller fora do Windows) — os dois nomes são derivados por SO em
-[baixador/plataforma.go](../wails_app/baixador/plataforma.go). A extração no app já garante o bit de
+[baixador/plataforma.go](../app_desktop/baixador/plataforma.go). A extração no app já garante o bit de
 execução (todo arquivo sai 0755 de `baixador.ExtrairZip`).
 
 ## Como o app consome (Passo 5 — implementado)
 
-- O manifesto de motores vive no Go ([motoresocr/manifesto.go](../wails_app/motoresocr/manifesto.go) e
-  [motorestts/manifesto.go](../wails_app/motorestts/manifesto.go) para voz): cada motor aponta `url` +
+- O manifesto de motores vive no Go ([motoresocr/manifesto.go](../app_desktop/motoresocr/manifesto.go) e
+  [motorestts/manifesto.go](../app_desktop/motorestts/manifesto.go) para voz): cada motor aponta `url` +
   `sha256` + `tamanhoBytes` do `.zip` — os três injetados do `artefatos_*.json` por um `init()` — mais o
   `executavel` (o `.exe` na raiz do zip).
-- `BaixarMotor(nome)` ([wails_app/motores.go](../wails_app/motores.go)) baixa o `.zip` para
+- `BaixarMotor(nome)` ([app_desktop/motores.go](../app_desktop/motores.go)) baixa o `.zip` para
   `%APPDATA%\HanziTracker\motores_ocr\<Motor>\`, **verifica o sha256** (obrigatório — reusa `baixarArquivo`),
   faz **pré-checagem de espaço em disco** e extrai (com proteção contra *Zip Slip*); o overlay vai para
   `motores_ocr\_overlay\`. Os pesos de cada motor ficam em `motores_ocr\<Motor>\modelos\`. `RemoverMotor`

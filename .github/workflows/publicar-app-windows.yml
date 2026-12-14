@@ -12,7 +12,7 @@ name: Publicar App Windows (Instalador)
 # copiado para build/windows/installer/ antes do build — build/ inteiro é gerado e gitignored pelo
 # Wails a cada build). NENHUM motor é embutido no instalador: a escolha só grava qual motor o app
 # baixa sozinho no primeiro start, reaproveitando o download-sob-demanda que já existe
-# (bootstrapMotorPadrao, em wails_app/motores.go). Ver docs/PUBLICAR-APP.md. Windows-only: gera um
+# (bootstrapMotorPadrao, em app_desktop/motores.go). Ver docs/PUBLICAR-APP.md. Windows-only: gera um
 # instalador NSIS e builda com WebView2/DirectML.
 
 on:
@@ -35,7 +35,7 @@ jobs:
       - name: Configurar Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: wails_app/go.mod
+          go-version-file: app_desktop/go.mod
 
       - name: Configurar Node (frontend)
         uses: actions/setup-node@v4
@@ -53,7 +53,7 @@ jobs:
           Add-Content $env:GITHUB_PATH 'C:\Program Files (x86)\NSIS'
 
       - name: Instalar o Wails CLI
-        # Fixado na MESMA versão de github.com/wailsapp/wails/v2 usada em wails_app/go.mod — o template
+        # Fixado na MESMA versão de github.com/wailsapp/wails/v2 usada em app_desktop/go.mod — o template
         # NSIS customizado (nsis-instalador/project.nsi) foi extraído dessa versão específica do Wails;
         # ao atualizar uma, atualize a outra junto.
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
@@ -91,7 +91,7 @@ jobs:
       - name: Gravar a versão calculada em wails.json
         shell: pwsh
         run: |
-          $caminho = 'wails_app/wails.json'
+          $caminho = 'app_desktop/wails.json'
           $json = Get-Content $caminho -Raw | ConvertFrom-Json
           $json.info.productVersion = '${{ steps.versao.outputs.versao }}'
           ($json | ConvertTo-Json -Depth 10) | Set-Content -Path $caminho -Encoding utf8
@@ -99,23 +99,23 @@ jobs:
       - name: Copiar o template NSIS customizado (tela de escolha de motores)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path 'wails_app/build/windows/installer' | Out-Null
-          Copy-Item 'wails_app/nsis-instalador/project.nsi' 'wails_app/build/windows/installer/project.nsi' -Force
+          New-Item -ItemType Directory -Force -Path 'app_desktop/build/windows/installer' | Out-Null
+          Copy-Item 'app_desktop/nsis-instalador/project.nsi' 'app_desktop/build/windows/installer/project.nsi' -Force
 
       - name: Validar as notas de versão (go test)
-        working-directory: wails_app
+        working-directory: nucleo
         # Nota de versão mal escrita barra a release: o teste carrega as notas embutidas em todos os idiomas.
         run: go test ./notasversao/
 
       - name: Buildar o app + instalador (wails build -nsis)
-        working-directory: wails_app
+        working-directory: app_desktop
         shell: pwsh
         # O makensis /VERSION falha cedo se o NSIS não estiver acessível (o Wails trataria a ausência
         # como warning e buildaria "com sucesso" sem instalador); o Test-Path garante que o build
         # realmente produziu o .exe que o step de release vai anexar.
         run: |
           makensis /VERSION
-          wails build -nsis -platform windows/amd64 -ldflags "-X wails_app/atualizacao.Versao=${{ steps.versao.outputs.versao }} -X wails_app/atualizacao.Canal=${{ steps.versao.outputs.canal }} -X wails_app/atualizacao.Commit=$env:GITHUB_SHA -X wails_app/atualizacao.DataBuild=${{ steps.versao.outputs.dataBuild }}"
+          wails build -nsis -platform windows/amd64 -ldflags "-X hanzitracker/app_desktop/atualizacao.Versao=${{ steps.versao.outputs.versao }} -X hanzitracker/app_desktop/atualizacao.Canal=${{ steps.versao.outputs.canal }} -X hanzitracker/app_desktop/atualizacao.Commit=$env:GITHUB_SHA -X hanzitracker/app_desktop/atualizacao.DataBuild=${{ steps.versao.outputs.dataBuild }}"
           if (-not (Test-Path 'build/bin/HanziTracker-amd64-installer.exe')) {
             throw 'wails build terminou sem gerar build/bin/HanziTracker-amd64-installer.exe'
           }
@@ -127,7 +127,7 @@ jobs:
           name: ${{ steps.versao.outputs.titulo }}
           prerelease: ${{ steps.versao.outputs.estavel != 'true' }}
           target_commitish: ${{ github.sha }}
-          files: wails_app/build/bin/HanziTracker-amd64-installer.exe
+          files: app_desktop/build/bin/HanziTracker-amd64-installer.exe
           fail_on_unmatched_files: true
 
       - name: Gerar e publicar o manifesto de atualização (atualizacao-windows.json)
@@ -135,7 +135,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $caminhoInstalador = 'wails_app/build/bin/HanziTracker-amd64-installer.exe'
+          $caminhoInstalador = 'app_desktop/build/bin/HanziTracker-amd64-installer.exe'
           $hash = (Get-FileHash -Path $caminhoInstalador -Algorithm SHA256).Hash.ToLowerInvariant()
           $tamanho = (Get-Item $caminhoInstalador).Length
           $manifesto = [ordered]@{
@@ -146,6 +146,6 @@ jobs:
             sha256       = $hash
             tamanhoBytes = $tamanho
           }
-          $caminhoManifesto = 'wails_app/build/bin/atualizacao-windows.json'
+          $caminhoManifesto = 'app_desktop/build/bin/atualizacao-windows.json'
           ($manifesto | ConvertTo-Json -Compress) | Set-Content -Path $caminhoManifesto -Encoding utf8
           gh release upload '${{ steps.versao.outputs.tag }}' $caminhoManifesto --repo $env:GITHUB_REPOSITORY --clobber

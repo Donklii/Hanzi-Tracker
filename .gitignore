@@ -10,23 +10,28 @@ __pycache__/
 # ----- Node / frontend -----
 node_modules/
 # Gerados pelo Wails/Vite em builds locais — nunca fazem parte do fonte
-wails_app/frontend/package.json.md5
-wails_app/frontend/vite.config.ts.timestamp-*.mjs
+app_desktop/frontend/package.json.md5
+app_desktop/frontend/vite.config.ts.timestamp-*.mjs
 
 # ----- Build / distribuição (PyInstaller) -----
 build/
 # Exceção: o ícone do app (fonte do icon.ico gerado pelo Wails) é versionado — sem ele o CI
 # buildaria o instalador com o ícone padrão do Wails.
-!wails_app/build/
-wails_app/build/*
-!wails_app/build/appicon.png
+!app_desktop/build/
+app_desktop/build/*
+!app_desktop/build/appicon.png
 dist/
 *.exe
 build_env/
 build_env_*/
 # Binários do Wails/Go compilados localmente (já foram commitados por engano uma vez).
 /hanzitracker
-/wails_app/wails_app
+/app_desktop/wails_app
+/app_desktop/app_desktop
+
+# ----- Artefatos gerados do núcleo Android -----
+app_android/app/libs/nucleo*.aar
+app_android/app/libs/nucleo*-sources.jar
 
 # ----- Segredos locais -----
 .env
@@ -34,8 +39,8 @@ build_env_*/
 .env.*
 !.env.exemplo
 !.env.example
-wails_app/dicionario/traducao/cedict/traduzir/chave_deepseek.txt
-wails_app/dicionario/frases/chave_google.txt
+nucleo/dicionario/traducao/cedict/traduzir/chave_deepseek.txt
+nucleo/dicionario/frases/chave_google.txt
 
 # ----- Dados gerados em runtime -----
 exportacao/*.csv
@@ -43,4 +48,4 @@ exportacao/*.csv
 # ----- Saída de apuração da fusão do dicionário -----
 # Cópia plana (não gzipada) do dicionario.jsonl.gz, só para visualização/apuração humana (grep, diff).
 # 100% derivável do .gz versionado — não faz sentido duplicar no git.
-wails_app/dicionario/fusao/saida/
+nucleo/dicionario/fusao/saida/

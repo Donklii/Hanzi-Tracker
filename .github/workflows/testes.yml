@@ -47,17 +47,23 @@ jobs:
         go-version: '1.25'
 
     - name: Frontend dist mínimo
-      # O wails_app/main.go tem //go:embed all:frontend/dist, que exige a pasta em compile-time. No CI
+      # O app_desktop/main.go tem //go:embed all:frontend/dist, que exige a pasta em compile-time. No CI
       # (checkout limpo) o dist ainda não foi buildado; os testes não usam o frontend, então basta um
       # arquivo mínimo para o embed compilar.
       run: |
-        mkdir -p wails_app/frontend/dist
-        echo "<!doctype html><title>test</title>" > wails_app/frontend/dist/index.html
+        mkdir -p app_desktop/frontend/dist
+        echo "<!doctype html><title>test</title>" > app_desktop/frontend/dist/index.html
 
-    - name: Executar Testes (raiz + wails_app)
+    - name: Executar Testes (raiz + nucleo + app_desktop)
       run: |
         go test ./...
-        cd wails_app && go test ./...
+        cd nucleo && go test ./...
+        cd ../app_desktop && go test ./...
+
+    - name: Validar Cross-Compile Android do Núcleo
+      run: |
+        cd nucleo
+        GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build ./...
 
   testar-go-linux:
     # Compila e testa o port Linux do app. GTK/WebKit/X11 são exigidos pelo cgo (Wails + hotkey); a
@@ -80,12 +86,13 @@ jobs:
     - name: Frontend dist mínimo
       # Mesmo motivo do job Windows: o //go:embed all:frontend/dist exige a pasta em compile-time.
       run: |
-        mkdir -p wails_app/frontend/dist
-        echo "<!doctype html><title>test</title>" > wails_app/frontend/dist/index.html
+        mkdir -p app_desktop/frontend/dist
+        echo "<!doctype html><title>test</title>" > app_desktop/frontend/dist/index.html
 
-    - name: Executar Testes (raiz + wails_app)
+    - name: Executar Testes (raiz + nucleo + app_desktop)
       # xvfb-run: o init() da lib de hotkey (X11) aborta o processo sem um display; o teste do pacote
-      # raiz wails_app linka essa lib, então precisa de um X virtual mesmo sem abrir janela nenhuma.
+      # raiz app_desktop linka essa lib, então precisa de um X virtual mesmo sem abrir janela nenhuma.
       run: |
         go test ./...
-        cd wails_app && xvfb-run -a go test -tags webkit2_41 ./...
+        cd nucleo && go test ./...
+        cd ../app_desktop && xvfb-run -a go test -tags webkit2_41 ./...

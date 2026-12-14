@@ -6,8 +6,10 @@ sem CUDA Toolkit; sem download em runtime).
 
 ## Visão geral da arquitetura
 
-- **Frontend**: React/TypeScript, compilado pelo Vite e embutido no app Wails (`//go:embed`).
-- **App (UI + ponte)**: Go/Wails — captura de tela, dicionários, SQLite, hotkeys, e ponte HTTP com o OCR.
+- **Núcleo compartilhado (`nucleo/`)**: módulo Go independente (`hanzitracker/nucleo`) compartilhado entre Desktop e Android — dicionários, segmentação Jieba, SQLite (`modernc.org/sqlite`), revisão/Jornada, configurações, cotas, Gemini/Tradução, notas de versão, sincronização Google Drive e ponte JNI (`nucleo/ponteandroid/`).
+- **Frontend Desktop**: React/TypeScript, compilado pelo Vite e embutido no app Wails (`//go:embed`).
+- **App Desktop (`app_desktop/`)**: Go/Wails — captura de tela, hotkeys, overlay Win32, bandeja e ponte HTTP com os sidecars.
+- **App Android (`app_android/`)**: Kotlin + Jetpack Compose + ML Kit Chinese + TTS/STT nativos, consumindo o núcleo via `nucleo.aar` (`gomobile bind`).
 - **Backend de OCR**: um microserviço Python por motor, cada um na sua pasta em `python_backend/motores/`
   — `motores/rapidocr/server.py` (padrão, onnxruntime), `motores/tesseract/tesseract_server.py` e
   `motores/easyocr/easyocr_server.py`. Compartilham o servidor HTTP do contrato
@@ -62,18 +64,29 @@ build_env\Scripts\python.exe -c "import onnxruntime as ort; print(ort.get_availa
 # Esperado conter: 'WebGpuExecutionProvider'
 ```
 
-## 2. Frontend + App Wails
+## 2. Frontend + App Desktop (Wails)
 
 ```powershell
-cd wails_app
+cd app_desktop
 wails build   # instala/compila o frontend e gera HanziTracker.exe com os assets embutidos
 ```
 
-(Sem o Wails CLI: `cd wails_app/frontend && npm install && npm run build`, depois
+(Sem o Wails CLI: `cd app_desktop/frontend && npm install && npm run build`, depois
 `go build -tags "desktop,production" -o build/bin/HanziTracker.exe .`)
 
-> O nome do executável (`HanziTracker.exe`) vem de `outputfilename` em `wails_app/wails.json`; a janela
-> tem o título "Hanzi Tracker" (definido em `wails_app/main.go`).
+> O nome do executável (`HanziTracker.exe`) vem de `outputfilename` em `app_desktop/wails.json`; a janela
+> tem o título "Hanzi Tracker" (definido em `app_desktop/main.go`).
+
+## 2.1 Núcleo Android (`nucleo.aar`)
+
+O aplicativo Android consome o núcleo Go via `gomobile bind` (`app_android/app/libs/nucleo.aar`):
+
+```powershell
+# Requer gomobile no PATH e Android NDK instalado
+powershell -ExecutionPolicy Bypass -File builds/build_nucleo_android.ps1
+# No Linux/macOS:
+bash builds/build_nucleo_android.sh
+```
 
 > **Instalador Windows (NSIS):** gerado automaticamente por CI a cada push na `main` (build de teste) ou
 > tag `app-vN.N.N` (release estável), com uma tela de escolha de motor de OCR/voz — ver

@@ -43,11 +43,11 @@ enche de dezenas de entradas sem significado, e tags `app-vX.Y.Z` continuam rese
    e permanente com esse número de versão.
 3. O workflow [publicar-app-windows.yml](../.github/workflows/publicar-app-windows.yml) roda num runner
    `windows-latest`: instala o NSIS via choco, instala o Wails CLI, calcula a versão (tabela acima),
-   grava-a em `wails_app/wails.json` (`info.productVersion`), copia o template NSIS customizado
-   ([nsis-instalador/project.nsi](../wails_app/nsis-instalador/project.nsi)) para
-   `wails_app/build/windows/installer/` (pasta gerada e gitignorada — por isso o template-fonte mora
+   grava-a em `app_desktop/wails.json` (`info.productVersion`), copia o template NSIS customizado
+   ([nsis-instalador/project.nsi](../app_desktop/nsis-instalador/project.nsi)) para
+   `app_desktop/build/windows/installer/` (pasta gerada e gitignorada — por isso o template-fonte mora
    fora dela) e roda `wails build -nsis`. O instalador sai em
-   `wails_app/build/bin/HanziTracker-amd64-installer.exe` e é anexado à release.
+   `app_desktop/build/bin/HanziTracker-amd64-installer.exe` e é anexado à release.
 
 > **Primeira execução:** dispare manualmente pela aba Actions (`workflow_dispatch`) antes de confiar no
 > gatilho automático — é a única forma de validar de ponta a ponta que o `makensis` compila o
@@ -61,7 +61,7 @@ rolante `app-dev`; tag `app-v*` → `.deb` versionado na release estável). Os d
 **na mesma release**; a criação concorrente é tratada com o `gh` CLI (se um criar primeiro, o outro
 só anexa o arquivo).
 
-O empacotamento fica em [linux-instalador/](../wails_app/linux-instalador/):
+O empacotamento fica em [linux-instalador/](../app_desktop/linux-instalador/):
 `montar_deb.sh` monta o `.deb` com `dpkg-deb` (binário em `/usr/bin/hanzitracker`, atalho de menu
 `hanzitracker.desktop`, ícone reaproveitando o mesmo `build/appicon.png` do Windows). Não há tela de
 escolha de motores (o NSIS é Windows-only): no Linux o app baixa o RapidOCR sozinho no first-run, como
@@ -78,37 +78,42 @@ Limitações conhecidas da build Linux (documentar na release quando divulgar):
   (`golang.design/x/hotkey`) falam X11; em sessão Wayland a captura de apps nativos pode sair
   preta/vazia, e num ambiente sem X (Wayland puro sem XWayland) a lib de hotkey aborta o app no start.
 - **Sem overlay**: os pop-ups desenhados por cima do jogo são janelas Win32
-  ([overlay/overlay_outros.go](../wails_app/overlay/overlay_outros.go) é no-op fora do Windows) — a
+  ([overlay/overlay_outros.go](../app_desktop/overlay/overlay_outros.go) é no-op fora do Windows) — a
   interface principal do app funciona normalmente.
 
 Para gerar o `.deb` manualmente num Linux (ou WSL) com as dependências
 (`libgtk-3-dev libwebkit2gtk-4.1-dev libx11-dev` + Wails CLI):
 
 ```bash
-cd wails_app
+cd app_desktop
 wails build -platform linux/amd64 -tags webkit2_41
 bash linux-instalador/montar_deb.sh 1.2.0 build/bin/HanziTracker build/bin/hanzitracker_1.2.0_amd64.deb
 ```
 
-## As telas de escolha de motores (dentro do instalador)
+## As telas de escolha no instalador (idioma e motores)
 
-Definidas em [nsis-instalador/project.nsi](../wails_app/nsis-instalador/project.nsi), como três páginas
-custom do NSIS (`nsDialogs`) — uma por família de motor — inseridas entre a escolha de pasta e a
-instalação dos arquivos:
+Definidas em [nsis-instalador/project.nsi](../app_desktop/nsis-instalador/project.nsi), como quatro páginas
+custom do NSIS (`nsDialogs`) inseridas entre a escolha de pasta e a instalação dos arquivos:
 
+- **Idioma** (Português pré-selecionado): Português (Brasil) / English / Español.
 - **OCR** (obrigatório, RapidOCR pré-selecionado): RapidOCR / Tesseract / EasyOCR.
 - **Voz/TTS** (opcional, "Nenhum" pré-selecionado): Nenhum / Kokoro-82M / ChatTTS.
-- **Escuta/STT** (opcional, "Nenhum" pré-selecionado): Nenhum / Paraformer-ZH / Zipformer-ZH Streaming.
+- **Escuta/STT** (opcional, "Web Speech" pré-selecionado): Web Speech (nativo da webview) / Paraformer-ZH / Zipformer-ZH Streaming.
 
 Ao concluir a instalação, a escolha é gravada em texto simples (não precisa de plugin de JSON no
 NSIS) em `%APPDATA%\HanziTracker\instalador_escolha.json`. **Nenhum motor é baixado nem embutido pelo
 instalador** — ele só grava a escolha.
 
-No primeiro start, `aplicarEscolhaDoInstalador` ([wails_app/instalador.go](../wails_app/instalador.go))
+Na página final de conclusão, há três caixas de seleção:
+- **Criar atalho na área de trabalho** (marcada por padrão)
+- **Abrir ao concluir** (marcada por padrão)
+- **Adicionar aos aplicativos de inicialização** (desmarcada por padrão — registra a chave no registro do Windows em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`)
+
+No primeiro start, `aplicarEscolhaDoInstalador` ([app_desktop/instalador.go](../app_desktop/instalador.go))
 lê esse marcador, valida os nomes contra o catálogo real (`motoresocr`/`motorestts`/`motoresstt`), grava
 em `Config.MotorOcrAtivo`/`Config.MotorTtsAtivo`/`Config.MotorSttAtivo` e **apaga o marcador** (aplica
 uma única vez). Isso roda
-ANTES de `bootstrapMotorPadrao` ([wails_app/motores.go](../wails_app/motores.go)), que agora baixa o
+ANTES de `bootstrapMotorPadrao` ([app_desktop/motores.go](../app_desktop/motores.go)), que agora baixa o
 motor de `Config.MotorOcrAtivo` quando ele nomeia uma entrada válida do catálogo — caindo de volta no
 motor marcado `Padrao` (RapidOCR) só quando não há escolha (builds de dev, sem instalador).
 
@@ -122,22 +127,22 @@ motor marcado `Padrao` (RapidOCR) só quando não há escolha (builds de dev, se
 Wails CLI (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0`).
 
 ```powershell
-cd wails_app
+cd app_desktop
 New-Item -ItemType Directory -Force -Path build/windows/installer
 Copy-Item nsis-instalador/project.nsi build/windows/installer/project.nsi -Force
 wails build -nsis -platform windows/amd64
 ```
 
-O instalador sai em `wails_app/build/bin/HanziTracker-amd64-installer.exe`. A versão embutida é a que
-estiver em `wails_app/wails.json` → `info.productVersion` no momento do build (o CI a sobrescreve
+O instalador sai em `app_desktop/build/bin/HanziTracker-amd64-installer.exe`. A versão embutida é a que
+estiver em `app_desktop/wails.json` → `info.productVersion` no momento do build (o CI a sobrescreve
 sozinho; localmente, edite-a à mão se quiser testar um número específico).
 
 ## Por que o template NSIS não fica em `build/`
 
-`wails_app/build/` inteiro é gerado (e gitignorado) pelo Wails a cada build — inclusive
+`app_desktop/build/` inteiro é gerado (e gitignorado) pelo Wails a cada build — inclusive
 `build/windows/installer/project.nsi`, se ele não existir ainda, o Wails escreve ali o template
 padrão. Por isso o template customizado (com a tela de escolha de motores) vive versionado em
-[nsis-instalador/](../wails_app/nsis-instalador/), fora do caminho que o Wails regenera, e é **copiado**
+[nsis-instalador/](../app_desktop/nsis-instalador/), fora do caminho que o Wails regenera, e é **copiado**
 para dentro de `build/windows/installer/` logo antes do `wails build -nsis` (tanto no workflow quanto
 no passo manual acima) — assim o Wails encontra o arquivo já presente e usa o nosso em vez de escrever
 o padrão por cima.

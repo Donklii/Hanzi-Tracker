@@ -2,7 +2,7 @@ name: Publicar Motores (Escuta/STT, Windows)
 
 # Congela o sidecar de ESCUTA/STT (builds/build_sidecars_stt_windows.ps1) num runner Windows,
 # publica o .zip numa GitHub Release e ATUALIZA O MANIFESTO automaticamente: reescreve
-# wails_app/motoresstt/artefatos_stt.json (tag + sha256 + tamanho do zip), valida com `go test` e
+# app_desktop/motoresstt/artefatos_stt.json (tag + sha256 + tamanho do zip), valida com `go test` e
 # commita no main. Dispara ao empurrar uma tag "motores-stt-windows-v*" (ou manualmente, informando
 # a tag). As tags são separadas por serviço e por SO para uma release nunca invalidar as URLs das
 # outras. Ver docs/PUBLICAR-MOTORES.md. Windows-only porque o congelamento usa PyInstaller.
@@ -36,7 +36,7 @@ jobs:
       - name: Configurar Go (para validar o manifesto)
         uses: actions/setup-go@v5
         with:
-          go-version-file: wails_app/go.mod
+          go-version-file: app_desktop/go.mod
 
       - name: Congelar sidecar de escuta (builds/build_sidecars_stt_windows.ps1)
         shell: pwsh
@@ -89,10 +89,10 @@ jobs:
             }
           }
           $manifesto = [ordered]@{ tag = $tag; artefatos = $artefatos }
-          ($manifesto | ConvertTo-Json -Depth 5) | Set-Content -Path 'wails_app/motoresstt/artefatos_stt.json' -Encoding utf8NoBOM
+          ($manifesto | ConvertTo-Json -Depth 5) | Set-Content -Path 'app_desktop/motoresstt/artefatos_stt.json' -Encoding utf8NoBOM
 
       - name: Validar o manifesto (go test)
-        working-directory: wails_app
+        working-directory: app_desktop
         run: go test ./motoresstt/...
 
       - name: Commitar o manifesto atualizado no main
@@ -101,7 +101,7 @@ jobs:
           $tag = '${{ github.event.inputs.tag }}'; if (-not $tag) { $tag = '${{ github.ref_name }}' }
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add wails_app/motoresstt/artefatos_stt.json
+          git add app_desktop/motoresstt/artefatos_stt.json
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) {
             Write-Host 'Manifesto de escuta já estava atualizado; nada a commitar.'

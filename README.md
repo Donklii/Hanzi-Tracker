@@ -152,7 +152,7 @@ detalhes.
 - **Go** 1.25+
 - **Node.js** (npm) para o Frontend Vite/React — instalado automaticamente pelo Wails a cada build/dev.
 - **Wails CLI** (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`).
-- Arquivos de Dicionário em `wails_app/dicionario/idiomas/<idioma>/` (inglês é o fallback):
+- Arquivos de Dicionário em `nucleo/dicionario/idiomas/<idioma>/` (inglês é o fallback):
   - `idiomas/en/cedict.u8` (CC-CEDICT)
   - `idiomas/en/makemeahanzi.txt` (MakeMeAHanzi) e `idiomas/pt-BR/makemeahanzi.txt` (tradução pt-BR)
 
@@ -172,8 +172,8 @@ go run .
 **O que este comando faz?**
 1. Compila o frontend (Vite/React) automaticamente, se necessário.
 2. Reserva uma porta local para o motor de OCR e a pasta de dados (`%APPDATA%\HanziTracker`), repassadas por variável de ambiente.
-3. Procura pelo executável final compilado do Wails na pasta `wails_app/build/bin/HanziTracker.exe`.
-4. Se encontrar, abre o executável. Se não, executa a aplicação Wails em modo fonte (`go run .` dentro de `wails_app`).
+3. Procura pelo executável final compilado do Wails na pasta `app_desktop/build/bin/HanziTracker.exe`.
+4. Se encontrar, abre o executável. Se não, executa a aplicação Wails em modo fonte (`go run .` dentro de `app_desktop`).
 5. O **próprio app Wails** (não mais este orquestrador) sobe/derruba o motor de OCR: se nenhum motor estiver instalado, ele baixa e ativa o RapidOCR sozinho (first-run) — sem precisar de Python/pip instalados localmente.
 6. Ao fechar a janela do aplicativo (ou com `Ctrl+C` no terminal), encerra automaticamente toda a árvore de processos (Wails + motor de OCR/voz) para evitar vazamento de memória.
 
@@ -189,12 +189,10 @@ Isso abre a aplicação via `wails dev`, recarregando a UI automaticamente confo
 
 ## Como Compilar o App (Build)
 
-Sempre que você alterar o código-fonte (seja no backend em Go dentro de `wails_app/` ou no frontend em
-React dentro de `wails_app/frontend/src/`), o executável final não se atualizará sozinho. Para injetar
-e compilar as novas alterações (ou os novos designs visuais), execute:
+Sempre que você alterar o código-fonte (seja no núcleo em `nucleo/`, no backend desktop em Go dentro de `app_desktop/` ou no frontend em React dentro de `app_desktop/frontend/src/`), o executável final não se atualizará sozinho. Para injetar e compilar as novas alterações (ou os novos designs visuais), execute:
 
 ```bash
-cd wails_app
+cd app_desktop
 wails build
 ```
 

@@ -55,7 +55,7 @@ func rodarNpm(dir string, args ...string) error {
 // compilarFrontend instala as dependências (se faltarem) e compila o frontend React.
 // Necessário no modo código-fonte porque o app Wails embute frontend/dist via //go:embed.
 func compilarFrontend() error {
-	dir := filepath.Join("wails_app", "frontend")
+	dir := filepath.Join("app_desktop", "frontend")
 
 	// Guard clause: instala dependências apenas se node_modules não existir
 	if _, err := os.Stat(filepath.Join(dir, "node_modules")); os.IsNotExist(err) {
@@ -158,11 +158,11 @@ func montarComandoWails(modoDev bool) *exec.Cmd {
 			args = append(args, "-tags", "webkit2_41")
 		}
 		cmd := exec.Command("wails", args...)
-		cmd.Dir = "wails_app"
+		cmd.Dir = "app_desktop"
 		return cmd
 	}
 
-	fmt.Println("Rodando a partir do código fonte em wails_app...")
+	fmt.Println("Rodando a partir do código fonte em app_desktop...")
 
 	// Compila o frontend antes do go run, pois o app embute frontend/dist via //go:embed.
 	// Sem isso, mudanças no React não apareceriam (ou o embed falharia se dist não existir).
@@ -181,6 +181,6 @@ func montarComandoWails(modoDev bool) *exec.Cmd {
 		tags += ",webkit2_41"
 	}
 	cmd := exec.Command("go", "run", "-tags", tags, ".")
-	cmd.Dir = "wails_app"
+	cmd.Dir = "app_desktop"
 	return cmd
 }

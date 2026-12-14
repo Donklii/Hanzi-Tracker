@@ -2,7 +2,7 @@ name: Publicar Motores (Escuta/STT, Linux)
 
 # Congela o sidecar de ESCUTA/STT para LINUX (builds/build_sidecars_stt_linux.sh) num runner
 # Ubuntu, publica o .zip numa GitHub Release e ATUALIZA O MANIFESTO automaticamente: reescreve
-# wails_app/motoresstt/artefatos_stt_linux.json (tag + sha256 + tamanho do zip), valida com
+# app_desktop/motoresstt/artefatos_stt_linux.json (tag + sha256 + tamanho do zip), valida com
 # `go test` e commita no main. Dispara ao empurrar uma tag "motores-stt-linux-v*" (ou manualmente,
 # informando a tag). É o irmão Linux do publicar-motores-stt-windows.yml (Windows, tags
 # "motores-stt-windows-v*") — os manifestos são UM POR SO, então publicar aqui nunca invalida as
@@ -37,7 +37,7 @@ jobs:
       - name: Configurar Go (para validar o manifesto)
         uses: actions/setup-go@v5
         with:
-          go-version-file: wails_app/go.mod
+          go-version-file: app_desktop/go.mod
 
       - name: Congelar sidecar de escuta (builds/build_sidecars_stt_linux.sh)
         run: bash builds/build_sidecars_stt_linux.sh
@@ -88,10 +88,10 @@ jobs:
               '.[$n] = {sha256: $s, tamanhoBytes: $t}' <<<"$artefatos")"
           done
           jq -n --arg tag "$tag" --argjson artefatos "$artefatos" \
-            '{tag: $tag, artefatos: $artefatos}' > wails_app/motoresstt/artefatos_stt_linux.json
+            '{tag: $tag, artefatos: $artefatos}' > app_desktop/motoresstt/artefatos_stt_linux.json
 
       - name: Validar o manifesto (go test)
-        working-directory: wails_app
+        working-directory: app_desktop
         # Rodando no Ubuntu, o pacote carrega exatamente o artefatos_stt_linux.json recém-escrito
         # (a escolha do manifesto é por runtime.GOOS — ver motoresstt/manifesto.go).
         run: go test ./motoresstt/...
@@ -101,7 +101,7 @@ jobs:
           tag='${{ github.event.inputs.tag || github.ref_name }}'
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add wails_app/motoresstt/artefatos_stt_linux.json
+          git add app_desktop/motoresstt/artefatos_stt_linux.json
           if git diff --cached --quiet; then
             echo 'Manifesto de escuta Linux já estava atualizado; nada a commitar.'
           else

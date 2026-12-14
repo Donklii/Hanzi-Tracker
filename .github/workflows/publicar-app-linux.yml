@@ -37,7 +37,7 @@ jobs:
       - name: Configurar Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: wails_app/go.mod
+          go-version-file: app_desktop/go.mod
 
       - name: Configurar Node (frontend)
         uses: actions/setup-node@v4
@@ -54,7 +54,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev libx11-dev xvfb
 
       - name: Instalar o Wails CLI
-        # Fixado na MESMA versão de github.com/wailsapp/wails/v2 usada em wails_app/go.mod — ao
+        # Fixado na MESMA versão de github.com/wailsapp/wails/v2 usada em app_desktop/go.mod — ao
         # atualizar uma, atualize a outra junto (regra do publicar-app-windows.yml).
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
 
@@ -97,21 +97,21 @@ jobs:
 
       - name: Gravar a versão calculada em wails.json
         run: |
-          jq --arg v '${{ steps.versao.outputs.versao }}' '.info.productVersion = $v' wails_app/wails.json > /tmp/wails.json
-          mv /tmp/wails.json wails_app/wails.json
+          jq --arg v '${{ steps.versao.outputs.versao }}' '.info.productVersion = $v' app_desktop/wails.json > /tmp/wails.json
+          mv /tmp/wails.json app_desktop/wails.json
 
       - name: Validar as notas de versão (go test)
-        working-directory: wails_app
+        working-directory: nucleo
         # Nota de versão mal escrita barra a release: o teste carrega as notas embutidas em todos os idiomas.
         run: go test ./notasversao/
 
       - name: Buildar o app (wails build linux)
-        working-directory: wails_app
+        working-directory: app_desktop
         # A tag webkit2_41 linka contra o WebKitGTK 4.1 — o 4.0 não existe mais no Ubuntu 24.04.
         # xvfb-run: a geração de bindings executa código que importa a lib de hotkey (X11), que aborta
         # sem um display mesmo sem abrir janela nenhuma — mesmo motivo do testes.yml.
         run: |
-          xvfb-run -a wails build -platform linux/amd64 -tags webkit2_41 -ldflags "-X wails_app/atualizacao.Versao=${{ steps.versao.outputs.versao }} -X wails_app/atualizacao.Canal=${{ steps.versao.outputs.canal }} -X wails_app/atualizacao.Commit=$GITHUB_SHA -X wails_app/atualizacao.DataBuild=${{ steps.versao.outputs.dataBuild }}"
+          xvfb-run -a wails build -platform linux/amd64 -tags webkit2_41 -ldflags "-X hanzitracker/app_desktop/atualizacao.Versao=${{ steps.versao.outputs.versao }} -X hanzitracker/app_desktop/atualizacao.Canal=${{ steps.versao.outputs.canal }} -X hanzitracker/app_desktop/atualizacao.Commit=$GITHUB_SHA -X hanzitracker/app_desktop/atualizacao.DataBuild=${{ steps.versao.outputs.dataBuild }}"
           if [[ ! -f build/bin/HanziTracker ]]; then
             echo 'wails build terminou sem gerar build/bin/HanziTracker' >&2
             exit 1
@@ -119,10 +119,10 @@ jobs:
 
       - name: Montar o pacote .deb
         run: |
-          bash wails_app/linux-instalador/montar_deb.sh \
+          bash app_desktop/linux-instalador/montar_deb.sh \
             '${{ steps.versao.outputs.versao }}' \
-            wails_app/build/bin/HanziTracker \
-            'wails_app/build/bin/${{ steps.versao.outputs.nomeDeb }}'
+            app_desktop/build/bin/HanziTracker \
+            'app_desktop/build/bin/${{ steps.versao.outputs.nomeDeb }}'
 
       - name: Publicar a release
         env:
@@ -130,7 +130,7 @@ jobs:
         # Se a release ainda não existe, cria (o `|| true` cobre a corrida com o workflow Windows
         # criando a mesma release no mesmo instante); o upload com --clobber anexa/substitui o .deb.
         run: |
-          arquivo='wails_app/build/bin/${{ steps.versao.outputs.nomeDeb }}'
+          arquivo='app_desktop/build/bin/${{ steps.versao.outputs.nomeDeb }}'
           tag='${{ steps.versao.outputs.tag }}'
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             extra=()
@@ -147,7 +147,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          arquivoDeb='wails_app/build/bin/${{ steps.versao.outputs.nomeDeb }}'
+          arquivoDeb='app_desktop/build/bin/${{ steps.versao.outputs.nomeDeb }}'
           tag='${{ steps.versao.outputs.tag }}'
           sha256=$(sha256sum "$arquivoDeb" | cut -d' ' -f1 | tr '[:upper:]' '[:lower:]')
           tamanho=$(stat -c%s "$arquivoDeb")
@@ -159,5 +159,5 @@ jobs:
             --arg sha256 "$sha256" \
             --argjson tamanhoBytes "$tamanho" \
             '{versao: $versao, commit: $commit, dataBuild: $dataBuild, arquivo: $arquivo, sha256: $sha256, tamanhoBytes: $tamanhoBytes}' \
-            > wails_app/build/bin/atualizacao-linux.json
-          gh release upload "$tag" wails_app/build/bin/atualizacao-linux.json --repo "$GITHUB_REPOSITORY" --clobber
+            > app_desktop/build/bin/atualizacao-linux.json
+          gh release upload "$tag" app_desktop/build/bin/atualizacao-linux.json --repo "$GITHUB_REPOSITORY" --clobber

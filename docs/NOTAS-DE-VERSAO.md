@@ -27,7 +27,7 @@ Diferente de projetos tradicionais onde o changelog é editado manualmente na p�
 
 ### Nomenclatura de Arquivos (Contrato C1)
 
-Todas as notas residem no diretório: `wails_app/notasversao/notas/`.
+Todas as notas residem no diretório: `nucleo/notasversao/notas/`.
 
 - **Nota principal em pt-BR (obrigatória):**  
   `AAAA-MM-DD-slug.md`  
@@ -88,7 +88,7 @@ O aplicativo utiliza um parser restrito de Markdown (texto puro) e não depende 
 A integridade sintática e de nomenclatura de todas as notas é validada automaticamente pela suíte de testes do Go:
 
 ```powershell
-cd wails_app
+cd nucleo
 go test -vet=off ./notasversao/
 ```
 
